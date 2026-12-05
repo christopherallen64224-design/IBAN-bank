@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IBAN BANK — Demo</title>
+<style>
+:root{--navy:#10284c;--gold:#d9b45c;--ink:#182943;--muted:#718096}
+*{box-sizing:border-box}body{margin:0;background:#f2f4f8;color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--navy);color:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:800;letter-spacing:1px}.logo span{color:var(--gold)}
+button{cursor:pointer;border:0;border-radius:7px;padding:12px 17px;background:var(--navy);color:white;font-weight:bold}
+button.gold{background:var(--gold);color:var(--navy)}button:focus,input:focus{outline:2px solid var(--gold);outline-offset:2px}
+input{width:100%;padding:13px;margin:7px 0 15px;border:1px solid #ccd3df;border-radius:6px;font-size:15px}
+main{max-width:1000px;margin:32px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#10284c,#244b79);color:white;padding:65px 8%}
+.hero h1{font-size:clamp(32px,5vw,46px);margin:0 0 14px}.hero p{max-width:570px;line-height:1.6;color:#e0e8f2}
+.panel,.card{background:white;padding:23px;border-radius:12px;box-shadow:0 3px 15px #10284c12}
+.panel{max-width:440px;margin:35px auto}.hidden{display:none!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin:20px 0}
+.amount{font-size:27px;font-weight:bold;color:var(--navy);margin-top:12px}
+small,.muted{color:var(--muted)}.muted{font-size:13px;line-height:1.5}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:13px;border-bottom:1px solid #eee}th{background:#e9eef5}
+a{color:#244b79}footer{text-align:center;background:var(--navy);color:white;padding:25px;margin-top:45px}
+.notice{background:#fff5d9;border-left:4px solid var(--gold);padding:12px 15px;border-radius:5px;margin:15px 0;color:#594719}
+@media(max-width:600px){header{padding:16px 5%;gap:10px}.hero{padding:48px 7%}}
+</style>
+</head>
+<body>
+<header><div class="logo">IBAN <span>BANK</span></div><button onclick="showAuth()">Customer Login</button></header>
+
+<section id="home">
+  <div class="hero">
+    <h1>Banking Without Borders.</h1>
+    <p>Welcome to the IBAN BANK digital banking concept. Explore a simple, modern banking experience.</p>
+    <button class="gold" onclick="showAuth()">Get Started</button>
+  </div>
+  <main>
+    <h2>Banking services</h2>
+    <div class="cards">
+      <div class="card"><h3>Personal banking</h3><p>Explore your sample account.</p></div>
+      <div class="card"><h3>Money transfers</h3><p>Try simulated transfers in Turkish lira.</p></div>
+      <div class="card"><h3>Transaction history</h3><p>Review activity in your demo account.</p></div>
+    </div>
+  </main>
+</section>
+
+<section id="auth" class="hidden">
+  <div class="panel">
+    <h2 id="authTitle">Customer Login</h2>
+    <form id="authForm">
+      <label id="nameLabel" class="hidden" for="name">Full name</label>
+      <input id="name" class="hidden" placeholder="Your full name">
+      <label for="email">Email address</label><input id="email" type="email" required autocomplete="username" placeholder="you@example.com">
+      <label for="password">Password</label><input id="password" type="password" required autocomplete="current-password" placeholder="Enter a demo password">
+      <button class="gold" id="authButton">Login</button>
+    </form>
+    <p id="toggleText">New customer? <a href="#" onclick="toggleAuth();return false">Register here</a></p>
+    <p><a href="#" onclick="showAdmin();return false">Demo administrator setup / login</a></p>
+    <p><a href="#" onclick="showHome();return false">Back to home</a></p>
+    <p class="muted">Use fictional details only. Register first, then log in with the exact same email and password in this same browser. This demo is not connected to a bank.</p>
+  </div>
+</section>
+
+<section id="adminLogin" class="hidden">
+  <div class="panel">
+    <h2>Demo Administrator</h2>
+    <div class="notice">On first use, create a local demo admin password. This is only a local demo password, not secure authentication. Never use it for a real banking service.</div>
+    <form id="adminForm">
+      <label for="adminPass">Admin password</label>
+      <input id="adminPass" type="password" required autocomplete="current-password" placeholder="Create or enter demo admin password">
+      <button class="gold" id="adminButton">Continue</button>
+    </form>
+    <p><a href="#" onclick="showAuth();return false">Customer login</a></p>
+  </div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <main>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><h2>Customer Dashboard</h2><p id="welcome"></p></div><button onclick="logout()">Logout</button>
+    </div>
+    <div class="notice">DEMO ACCOUNT — the balance and transfers are fictional. No money is moved.</div>
+    <div class="cards">
+      <div class="card"><small>Available demo balance</small><div class="amount" id="balance">₺0.00</div></div>
+      <div class="card"><small>Currency</small><div class="amount">TRY (₺)</div></div>
+      <div class="card"><small>Account type</small><div class="amount">Personal demo</div></div>
+    </div>
+    <div class="card">
+      <h3>Make a demo transfer</h3>
+      <label for="recipient">Recipient name</label><input id="recipient" placeholder="Recipient name">
+      <label for="transferAmount">Amount in Turkish lira</label><input id="transferAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
+      <button class="gold" onclick="transfer()">Record demo transfer</button>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>Transaction history</h3>
+      <table><thead><tr><th>Description</th><th>Date</th><th>Amount</th></tr></thead><tbody id="history"></tbody></table>
+    </div>
+  </main>
+</section>
+
+<section id="adminPanel" class="hidden">
+  <main>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Demo Admin Dashboard</h2><button onclick="logout()">Logout</button></div>
+    <div class="notice">Local demonstration only. Customer records are stored in this browser and are not protected for production use.</div>
+    <div class="cards">
+      <div class="card"><small>Demo customers</small><div class="amount" id="customerCount">0</div></div>
+      <div class="card"><small>Demo transactions</small><div class="amount" id="transactionCount">0</div></div>
+    </div>
+    <div class="card"><h3>Demo customer accounts</h3>
+      <table><thead><tr><th>Name</th><th>Email</th><th>Balance</th></tr></thead><tbody id="customers"></tbody></table>
+    </div>
+  </main>
+</section>
+
+<footer><h3>IBAN BANK</h3><p>Banking Without Borders.</p><p class="muted">Fictional website prototype. Not a licensed bank or financial service.</p></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const STORE="iban_bank_demo_users_v2", ADMIN="iban_bank_demo_admin_hash_v2";
+let users=JSON.parse(localStorage.getItem(STORE)||"[]"), current=null, isRegister=false;
+function save(){localStorage.setItem(STORE,JSON.stringify(users))}
+function hideAll(){["home","auth","adminLogin","dashboard","adminPanel"].forEach(id=>$(id).classList.add("hidden"))}
+function showHome(){hideAll();$("home").classList.remove("hidden")}
+function showAuth(){hideAll();$("auth").classList.remove("hidden")}
+function showAdmin(){hideAll();$("adminLogin").classList.remove("hidden");$("adminButton").textContent=localStorage.getItem(ADMIN)?"Admin Login":"Create Demo Admin"}
+function toggleAuth(){
+ isRegister=!isRegister;
+ $("authTitle").textContent=isRegister?"Customer Registration":"Customer Login";
+ $("authButton").textContent=isRegister?"Register":"Login";
+ $("name").classList.toggle("hidden",!isRegister);$("nameLabel").classList.toggle("hidden",!isRegister);
+ $("name").required=isRegister;
+ $("password").autocomplete=isRegister?"new-password":"current-password";
+ $("toggleText").innerHTML=isRegister?'Already registered? <a href="#" onclick="toggleAuth();return false">Login</a>':'New customer? <a href="#" onclick="toggleAuth();return false">Register here</a>';
+}
+async function hashPassword(p){
+ // Stable, deterministic demo-only hash. This keeps registration and login
+ // consistent whether the HTML is opened from Downloads or another local path.
+ // It is NOT secure and must never be used for real banking authentication.
+ let a=2166136261,b=2246822519;
+ for(let i=0;i<p.length;i++){
+  const c=p.charCodeAt(i);
+  a=Math.imul(a^c,16777619);
+  b=Math.imul(b^(c+i),3266489917);
+ }
+ return "demo-"+(a>>>0).toString(16)+"-"+(b>>>0).toString(16)+"-"+p.length;
+}
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const email=$("email").value.trim().toLowerCase(), password=$("password").value, hash=await hashPassword(password);
+ if(isRegister){
+  const name=$("name").value.trim();
+  if(!name){alert("Enter your name.");return}
+  if(users.some(u=>u.email===email)){alert("That email is already registered in this browser.");return}
+  users.push({name,email,passwordHash:hash,balance:10000,transactions:[]});save();
+  alert("Demo registration saved in this browser. Please log in.");toggleAuth();$("authForm").reset();
+ }else{
+  const user=users.find(u=>u.email===email&&u.passwordHash===hash);
+  if(!user){alert("Email or password is incorrect.");return}
+  current=user;showDashboard();
+ }
+});
+function showDashboard(){
+ hideAll();$("dashboard").classList.remove("hidden");$("welcome").textContent="Welcome, "+current.name;
+ $("balance").textContent="₺"+current.balance.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});renderHistory();
+}
+function transfer(){
+ const recipient=$("recipient").value.trim(), amount=Number($("transferAmount").value);
+ if(!recipient||!Number.isFinite(amount)||amount<=0){alert("Enter a recipient and a valid amount.");return}
+ if(amount>current.balance){alert("Insufficient demo balance.");return}
+ current.balance=Math.round((current.balance-amount)*100)/100;
+ current.transactions.unshift({description:"Demo transfer to "+recipient,date:new Date().toLocaleDateString(),amount:-amount});
+ save();$("recipient").value="";$("transferAmount").value="";showDashboard();
+ alert("Demo transfer recorded. No money was moved.");
+}
+function renderHistory(){
+ const body=$("history");body.replaceChildren();
+ if(!current.transactions.length){const row=body.insertRow();const cell=row.insertCell();cell.colSpan=3;cell.textContent="No transactions yet.";return}
+ current.transactions.forEach(t=>{
+  const row=body.insertRow();[t.description,t.date,(t.amount<0?"−":"+")+"₺"+Math.abs(t.amount).toLocaleString("en-US",{minimumFractionDigits:2})].forEach(v=>row.insertCell().textContent=v);
+ });
+}
+$("adminForm").addEventListener("submit",async e=>{
+ e.preventDefault();const pass=$("adminPass").value;
+ if(pass.length<10){alert("Use at least 10 characters for this demo password.");return}
+ const hash=await hashPassword(pass), saved=localStorage.getItem(ADMIN);
+ if(!saved){localStorage.setItem(ADMIN,hash);alert("Demo admin password created in this browser.");showAdminPanel()}
+ else if(hash===saved){showAdminPanel()}else{alert("Incorrect demo admin password.")}
+ $("adminForm").reset();
+});
+function showAdminPanel(){
+ hideAll();$("adminPanel").classList.remove("hidden");
+ $("customerCount").textContent=users.length;
+ $("transactionCount").textContent=users.reduce((n,u)=>n+u.transactions.length,0);
+ const body=$("customers");body.replaceChildren();
+ users.forEach(u=>{const row=body.insertRow();[u.name,u.email,"₺"+u.balance.toLocaleString("en-US",{minimumFractionDigits:2})].forEach(v=>row.insertCell().textContent=v)});
+}
+function logout(){current=null;$("authForm").reset();$("adminForm").reset();showHome()}
+showHome();
+</script>
+</body>
+</html>
